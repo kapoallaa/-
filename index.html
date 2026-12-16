@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مُترجِم برو | الترجمة الذكية (عربي • إنجليزي • ألماني)</title>
+    <meta name="description" content="مُترجِم برو - منصة ترجمة سياقية احترافية تدعم العربية والإنجليزية والألمانية مع تحليل نحوي ونطق صوتي.">
+    <meta property="og:title" content="مُترجِم برو | الترجمة الذكية (عربي • إنجليزي • ألماني)">
+    <meta property="og:description" content="ترجمة فورية احترافية مع اختيار نبرة الأسلوب، النطق الصوتي، وتحليل القواعد الألمانية.">
+    <meta property="og:type" content="website">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%234f46e5'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold' font-size='36'%3ET%3C/text%3E%3C/svg%3E">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        arabic: ['Cairo', 'sans-serif'],
+                        latin: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            50: '#eef2ff',
+                            100: '#e0e7ff',
+                            500: '#6366f1',
+                            600: '#4f46e5',
+                            700: '#4338ca',
+                            900: '#1e1b4b',
+                        },
+                        darkbg: '#0b0f19',
+                        darkcard: '#111827',
+                        darkborder: '#1f2937'
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Cairo', 'Plus Jakarta Sans', sans-serif;
+            transition: background-color 0.25s ease, color 0.25s ease;
+        }
+        .latin-text {
+            font-family: 'Plus Jakarta Sans', 'Cairo', sans-serif;
+        }
+        textarea::-webkit-scrollbar, .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        textarea::-webkit-scrollbar-track, .custom-scroll::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        textarea::-webkit-scrollbar-thumb, .custom-scroll::-webkit-scrollbar-thumb {
+            background: rgba(156, 163, 175, 0.3);
+            border-radius: 9999px;
+        }
+        textarea::-webkit-scrollbar-thumb:hover, .custom-scroll::-webkit-scrollbar-thumb:hover {
+            background: rgba(156, 163, 175, 0.5);
+        }
+        @keyframes pulse-ring {
+            0% { transform: scale(0.95); opacity: 0.7; }
+            70% { transform: scale(1.25); opacity: 0; }
+            100% { transform: scale(0.95); opacity: 0; }
+        }
+        .recording-pulse::before {
+            content: '';
+            position: absolute;
+            inset: -4px;
+            border-radius: 9999px;
+            background-color: #ef4444;
+            animation: pulse-ring 1.5s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+            z-index: 0;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-darkbg dark:text-slate-100 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white">
+
+    <!-- Navbar -->
+    <header class="sticky top-0 z-30 backdrop-blur-md bg-white/80 dark:bg-darkbg/85 border-b border-slate-200 dark:border-darkborder">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center text-white font-extrabold text-xl shadow-lg shadow-brand-500/25">
+                    T
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg font-extrabold tracking-tight">مُترجِم <span class="text-brand-500">برو</span></h1>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-600 dark:text-brand-400 border border-brand-500/20">AR • EN • DE</span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">محرك ترجمة سياقي احترافي مع تحليل نحوي ونطق صوتي</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="toggleHistoryBtn" class="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-darkcard dark:hover:bg-slate-800 border border-slate-200 dark:border-darkborder transition">
+                    <svg class="w-4 h-4 text-brand-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    <span class="hidden sm:inline">السجل والمفضلة</span>
+                    <span id="historyBadge" class="text-xs bg-brand-600 text-white px-1.5 py-0.2 rounded-full">0</span>
+                </button>
+
+                <button id="themeToggle" title="تبديل المظهر" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-darkcard dark:hover:bg-slate-800 border border-slate-200 dark:border-darkborder transition">
+                    <svg id="sunIcon" class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                    <svg id="moonIcon" class="w-4 h-4 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col gap-6">
+
+        <!-- Tone & Domain Controls -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-darkcard p-3 rounded-2xl border border-slate-200 dark:border-darkborder shadow-sm">
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-xs font-bold text-slate-500 dark:text-slate-400 px-2">أسلوب الترجمة:</span>
+                <div id="toneSelector" class="flex flex-wrap gap-1.5">
+                    <button data-tone="standard" class="tone-btn active px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition">قياسي متوازن</button>
+                    <button data-tone="formal" class="tone-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">رسمي (Sie / فصحى)</button>
+                    <button data-tone="casual" class="tone-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">ودي يومي (du / عامي)</button>
+                    <button data-tone="business" class="tone-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition">أعمال واحترافي</button>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <span class="text-xs text-slate-400 hidden md:inline">جرب أمثلة سريعة:</span>
+                <button onclick="loadSample('ar')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:text-brand-500 transition font-medium">عربي</button>
+                <button onclick="loadSample('en')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:text-brand-500 transition font-medium latin-text">English</button>
+                <button onclick="loadSample('de')" class="text-xs px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:text-brand-500 transition font-medium latin-text">Deutsch</button>
+            </div>
+        </div>
+
+        <!-- Translation Workspace -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch relative">
+
+            <!-- Source Panel -->
+            <div class="lg:col-span-6 bg-white dark:bg-darkcard rounded-2xl border border-slate-200 dark:border-darkborder shadow-sm flex flex-col overflow-hidden focus-within:border-brand-500 transition">
+                <!-- Source Header -->
+                <div class="px-4 py-3 border-b border-slate-100 dark:border-darkborder flex items-center justify-between gap-2 bg-slate-50/60 dark:bg-slate-900/40">
+                    <div class="flex items-center gap-1.5" id="sourceLangTabs">
+                        <button data-lang="auto" class="src-lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500/15 text-brand-600 dark:text-brand-400 border border-brand-500/30 transition">اكتشاف تلقائي</button>
+                        <button data-lang="ar" class="src-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">العربية</button>
+                        <button data-lang="en" class="src-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition latin-text">English</button>
+                        <button data-lang="de" class="src-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition latin-text">Deutsch</button>
+                    </div>
+                    <span id="detectedBadge" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"></span>
+                </div>
+
+                <!-- Source Textarea -->
+                <div class="relative flex-1 flex flex-col p-4">
+                    <textarea id="sourceText" rows="7" placeholder="اكتب أو الصق النص هنا للترجمة الفورية..." class="w-full flex-1 bg-transparent resize-none outline-none text-lg leading-relaxed placeholder:text-slate-400 dark:placeholder:text-slate-600"></textarea>
+
+                    <!-- German Special Characters Quick Bar -->
+                    <div id="germanCharsBar" class="hidden items-center gap-1.5 pt-2 pb-1 border-t border-slate-100 dark:border-darkborder/60 mt-2">
+                        <span class="text-[11px] text-slate-400 ml-1">حروف ألمانية:</span>
+                        <button type="button" onclick="insertChar('ä')" class="latin-text w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-sm font-semibold transition">ä</button>
+                        <button type="button" onclick="insertChar('ö')" class="latin-text w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-sm font-semibold transition">ö</button>
+                        <button type="button" onclick="insertChar('ü')" class="latin-text w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-sm font-semibold transition">ü</button>
+                        <button type="button" onclick="insertChar('ß')" class="latin-text w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-sm font-semibold transition">ß</button>
+                        <button type="button" onclick="insertChar('Ä')" class="latin-text w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-sm font-semibold transition">Ä</button>
+                        <button type="button" onclick="insertChar('Ö')" class="latin-text w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-sm font-semibold transition">Ö</button>
+                        <button type="button" onclick="insertChar('Ü')" class="latin-text w-7 h-7 rounded-md bg-slate-100 dark:bg-slate-800 hover:bg-brand-500 hover:text-white text-sm font-semibold transition">Ü</button>
+                    </div>
+                </div>
+
+                <!-- Source Footer Toolbar -->
+                <div class="px-4 py-2.5 border-t border-slate-100 dark:border-darkborder flex items-center justify-between bg-slate-50/40 dark:bg-slate-900/20">
+                    <div class="flex items-center gap-1.5">
+                        <button id="micBtn" title="إملاء صوتي" class="relative p-2 rounded-xl text-slate-500 hover:text-brand-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <svg class="w-5 h-5 relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"></path></svg>
+                        </button>
+                        <button id="speakSourceBtn" title="استماع للنص الأصلي" class="p-2 rounded-xl text-slate-500 hover:text-brand-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                        </button>
+                        <button id="pasteBtn" title="لصق من الحافظة" class="p-2 rounded-xl text-slate-500 hover:text-brand-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
+                        </button>
+                        <button id="clearBtn" title="مسح النص" class="hidden p-2 rounded-xl text-slate-500 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-3 text-xs text-slate-400">
+                        <span id="wordCount">0 كلمة</span>
+                        <span>•</span>
+                        <span id="charCount">0 / 5000</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Floating Swap Button (Desktop Center / Mobile Bar) -->
+            <div class="lg:absolute lg:left-1/2 lg:top-1/2 lg:-translate-x-1/2 lg:-translate-y-1/2 z-20 flex justify-center">
+                <button id="swapLangBtn" title="تبديل اللغات" class="w-11 h-11 rounded-full bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 shadow-lg hover:shadow-brand-500/20 hover:border-brand-500 text-slate-700 dark:text-slate-200 hover:text-brand-500 flex items-center justify-center transition transform active:scale-90">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"></path></svg>
+                </button>
+            </div>
+
+            <!-- Target Panel -->
+            <div class="lg:col-span-6 bg-white dark:bg-darkcard rounded-2xl border border-slate-200 dark:border-darkborder shadow-sm flex flex-col overflow-hidden">
+                <!-- Target Header -->
+                <div class="px-4 py-3 border-b border-slate-100 dark:border-darkborder flex items-center justify-between gap-2 bg-slate-50/60 dark:bg-slate-900/40">
+                    <div class="flex items-center gap-1.5" id="targetLangTabs">
+                        <button data-lang="ar" class="tgt-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition">العربية</button>
+                        <button data-lang="en" class="tgt-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition latin-text">English</button>
+                        <button data-lang="de" class="tgt-lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500/15 text-brand-600 dark:text-brand-400 border border-brand-500/30 transition latin-text">Deutsch</button>
+                    </div>
+                    <div id="loadingIndicator" class="hidden items-center gap-1.5 text-xs text-brand-500 font-semibold">
+                        <svg class="animate-spin h-4 w-4" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"></path></svg>
+                        <span>جاري الترجمة...</span>
+                    </div>
+                </div>
+
+                <!-- Target Output -->
+                <div class="relative flex-1 flex flex-col p-4 min-h-[210px]">
+                    <div id="targetOutput" class="w-full flex-1 text-lg leading-relaxed whitespace-pre-wrap break-words select-text text-slate-800 dark:text-slate-100">
+                        <span class="text-slate-400 dark:text-slate-600 text-base">ستظهر الترجمة الاحترافية هنا تلقائياً...</span>
+                    </div>
+
+                    <!-- Transliteration / Phonetic hint if applicable -->
+                    <div id="phoneticHint" class="hidden mt-3 pt-2 border-t border-slate-100 dark:border-darkborder/60 text-xs text-slate-500 dark:text-slate-400"></div>
+                </div>
+
+                <!-- Target Footer Toolbar -->
+                <div class="px-4 py-2.5 border-t border-slate-100 dark:border-darkborder flex items-center justify-between bg-slate-50/40 dark:bg-slate-900/20">
+                    <div class="flex items-center gap-1.5">
+                        <button id="speakTargetBtn" title="استماع للترجمة" class="p-2 rounded-xl text-slate-500 hover:text-brand-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"></path></svg>
+                        </button>
+                        <button id="copyTargetBtn" title="نسخ الترجمة" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold bg-brand-600 hover:bg-brand-700 text-white shadow-sm transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                            <span id="copyBtnText">نسخ</span>
+                        </button>
+                        <button id="favBtn" title="حفظ في المفضلة" class="p-2 rounded-xl text-slate-500 hover:text-amber-400 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                            <svg id="favIcon" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"></path></svg>
+                        </button>
+                    </div>
+                    <button id="useAsSourceBtn" title="ترجمة عكسية لهذا النص" class="text-xs font-medium text-slate-500 hover:text-brand-500 transition flex items-center gap-1">
+                        <span>ترجمة عكسية</span>
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Deep Linguistic & Grammar Insights Section -->
+        <section id="insightsPanel" class="hidden grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- Alternatives & Synonyms -->
+            <div class="bg-white dark:bg-darkcard p-4 rounded-2xl border border-slate-200 dark:border-darkborder shadow-sm">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-2 h-2 rounded-full bg-brand-500"></span>
+                    <h3 class="text-sm font-bold">صياغات بديلة ومرادفات</h3>
+                </div>
+                <div id="alternativesList" class="flex flex-wrap gap-2"></div>
+            </div>
+
+            <!-- Grammar & German Article Helper -->
+            <div class="bg-white dark:bg-darkcard p-4 rounded-2xl border border-slate-200 dark:border-darkborder shadow-sm">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <h3 class="text-sm font-bold">تحليل لغوي وقواعد (أدوات التعريف)</h3>
+                </div>
+                <div id="grammarNotes" class="text-xs leading-relaxed text-slate-600 dark:text-slate-300 space-y-2"></div>
+            </div>
+
+            <!-- Context Usage Example -->
+            <div class="bg-white dark:bg-darkcard p-4 rounded-2xl border border-slate-200 dark:border-darkborder shadow-sm">
+                <div class="flex items-center gap-2 mb-3">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                    <h3 class="text-sm font-bold">مثال تطبيقي في سياق</h3>
+                </div>
+                <div id="contextExample" class="text-xs leading-relaxed text-slate-600 dark:text-slate-300 space-y-1.5"></div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Slide-over History & Favorites Drawer -->
+    <div id="historyDrawer" class="fixed inset-0 z-50 hidden">
+        <div id="drawerBackdrop" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs transition-opacity"></div>
+        <div class="fixed inset-y-0 left-0 max-w-md w-full bg-white dark:bg-darkcard border-r border-slate-200 dark:border-darkborder shadow-2xl flex flex-col z-10">
+            <div class="p-4 border-b border-slate-200 dark:border-darkborder flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <h2 class="font-bold text-base">سجل الترجمات</h2>
+                    <div class="flex bg-slate-100 dark:bg-slate-800 p-0.5 rounded-lg text-xs">
+                        <button id="filterAllBtn" class="px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 font-bold shadow-xs">الكل</button>
+                        <button id="filterFavBtn" class="px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 font-semibold">المفضلة ★</button>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="clearHistoryBtn" class="text-xs text-rose-500 hover:underline font-semibold">مسح الكل</button>
+                    <button id="closeDrawerBtn" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                    </button>
+                </div>
+            </div>
+            <div id="historyList" class="flex-1 overflow-y-auto custom-scroll p-4 space-y-3"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-20 opacity-0 transition-all duration-300 bg-slate-900 dark:bg-slate-800 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toastMsg">تم النسخ بنجاح</span>
+    </div>
+
+    <script>
+        // --- State Management ---
+        const state = {
+            sourceLang: 'auto',
+            detectedLang: 'ar',
+            targetLang: 'de',
+            tone: 'standard',
+            sourceText: '',
+            translatedText: '',
+            history: JSON.parse(localStorage.getItem('kapo_trans_history') || '[]'),
+            filterFavOnly: false,
+            debounceTimer: null
+        };
+
+        // --- Curated Smart Dictionary & Grammar Knowledge Base for Instant Offline Precision + API Fallback ---
+        const smartPhrasebook = {
+            "مرحبا، كيف حالك اليوم؟": {
+                en: { standard: "Hello, how are you today?", formal: "Good day, how are you doing today?", casual: "Hey, how's it going today?", business: "Greetings, I hope you are doing well today." },
+                de: { standard: "Hallo, wie geht es dir heute?", formal: "Guten Tag, wie geht es Ihnen heute?", casual: "Hi, wie läuft's heute?", business: "Guten Tag, ich hoffe, es geht Ihnen heute gut." },
+                grammar: "في الألمانية: نستخدم <b>wie geht es Ihnen</b> للصيغة الرسمية (Sie) و <b>wie geht es dir</b> للأصدقاء (du).",
+                example: "Guten Tag Herr Müller, wie geht es Ihnen heute? — مرحباً سيد مولر، كيف حالك اليوم؟"
+            },
+            "أريد حجز طاولة لشخصين": {
+                en: { standard: "I would like to book a table for two.", formal: "I would like to reserve a table for two guests.", casual: "Can I get a table for two?", business: "I would like to make a dinner reservation for two." },
+                de: { standard: "Ich möchte einen Tisch für zwei Personen reservieren.", formal: "Ich würde gerne einen Tisch für zwei Personen reservieren.", casual: "Ich hätte gerne einen Tisch für zwei.", business: "Hiermit möchte ich einen Tisch für zwei Personen reservieren." },
+                grammar: "كلمة <b>der Tisch</b> (طاولة) مذكر في الألمانية، وتتحول إلى حالة النصب (Akkusativ) فتصبح <b>einen Tisch</b> بعد الفعل reservieren.",
+                example: "Haben Sie noch einen Tisch für zwei Personen frei? — هل لديكم طاولة شاغرة لشخصين؟"
+            },
+            "أين تقع محطة القطار؟": {
+                en: { standard: "Where is the train station located?", formal: "Could you tell me where the train station is located?", casual: "Where's the train station?", business: "Could you please direct me to the main train station?" },
+                de: { standard: "Wo befindet sich der Bahnhof?", formal: "Könnten Sie mir bitte sagen, wo sich der Bahnhof befindet?", casual: "Wo ist der Bahnhof?", business: "Können Sie mir den Weg zum Hauptbahnhof beschreiben?" },
+                grammar: "أداة التعريف لكلمة محطة القطار هي <b>der Bahnhof</b> (مذكر)، وجمعها <b>die Bahnhöfe</b>.",
+                example: "Der Bahnhof ist nur fünf Minuten zu Fuß entfernt. — محطة القطار تبعد خمس دقائق فقط سيراً على الأقدام."
+            },
+            "Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.": {
+                ar: { standard: "أتعلم اللغة الألمانية لأنني أرغب في العمل في ألمانيا.", formal: "إنني أدرس اللغة الألمانية نظراً لرغبتي في العمل بألمانيا.", casual: "بتعلم ألماني عشان عايز أشتغل في ألمانيا.", business: "أقوم بتطوير لغتي الألمانية بهدف الالتحاق بسوق العمل في ألمانيا." },
+                en: { standard: "I am learning German because I want to work in Germany.", formal: "I am studying the German language as I intend to work in Germany.", casual: "I'm learning German 'cause I wanna work in Germany.", business: "I am acquiring German proficiency to pursue career opportunities in Germany." },
+                grammar: "أداة الربط <b>weil</b> (لأن) في الألمانية تدفع الفعل المُصرّف (möchte) إلى نهاية الجملة تماماً.",
+                example: "Ich lerne jeden Tag neue Wörter, weil ich fließend sprechen möchte."
+            },
+            "Could you please send me the project details?": {
+                ar: { standard: "هل يمكنك من فضلك إرسال تفاصيل المشروع لي؟", formal: "يرجى التكرم بموافاتي بتفاصيل المشروع.", casual: "ممكن تبعتلي تفاصيل المشروع؟", business: "نرجو منكم إرسال كافة التفاصيل المتعلقة بالمشروع." },
+                de: { standard: "Könnten Sie mir bitte die Projektdetails senden?", formal: "Wären Sie so freundlich, mir die Projektdetails zukommen zu lassen?", casual: "Kannst du mir bitte die Projektdetails schicken?", business: "Bitte lassen Sie mir die vollständigen Projektdetails zukommen." },
+                grammar: "كلمة <b>das Detail</b> (تفصيل) محايدة في المفرد، وجمعها <b>die Details</b>.",
+                example: "Vielen Dank für die schnelle Zusendung der Projektdetails."
+            }
+        };
+
+        const germanGenderDict = {
+            "haus": "das Haus (محايد) - الجمع: die Häuser",
+            "tisch": "der Tisch (مذكر) - الجمع: die Tische",
+            "arbeit": "die Arbeit (مؤنث) - الجمع: die Arbeiten",
+            "projekt": "das Projekt (محايد) - الجمع: die Projekte",
+            "sprache": "die Sprache (مؤنث) - الجمع: die Sprachen",
+            "bahnhof": "der Bahnhof (مذكر) - الجمع: die Bahnhöfe",
+            "vertrag": "der Vertrag (مذكر) - الجمع: die Verträge",
+            "rechnung": "die Rechnung (مؤنث) - الجمع: die Rechnungen",
+            "wasser": "das Wasser (محايد - لا يُجمع عادةً)",
+            "zeit": "die Zeit (مؤنث) - الجمع: die Zeiten",
+            "buch": "das Buch (محايد) - الجمع: die Bücher",
+            "freund": "der Freund (مذكر) - المؤنث: die Freundin"
+        };
+
+        // --- DOM Elements ---
+        const sourceTextEl = document.getElementById('sourceText');
+        const targetOutputEl = document.getElementById('targetOutput');
+        const detectedBadgeEl = document.getElementById('detectedBadge');
+        const loadingIndicatorEl = document.getElementById('loadingIndicator');
+        const insightsPanelEl = document.getElementById('insightsPanel');
+        const alternativesListEl = document.getElementById('alternativesList');
+        const grammarNotesEl = document.getElementById('grammarNotes');
+        const contextExampleEl = document.getElementById('contextExample');
+        const wordCountEl = document.getElementById('wordCount');
+        const charCountEl = document.getElementById('charCount');
+        const clearBtnEl = document.getElementById('clearBtn');
+        const germanCharsBarEl = document.getElementById('germanCharsBar');
+
+        // --- Language Detection Helper ---
+        function detectLanguage(text) {
+            const clean = text.trim();
+            if (!clean) return 'ar';
+            if (/[؀-ۿ]/.test(clean)) return 'ar';
+            if (/[äöüßÄÖÜ]/.test(clean) || /(der|die|das|und|ich|ist|nicht|sie|wir|für|auf|mit|ein|eine|zu|den|dem|des|auch|es|an|werden|aus|er|hat|dass|sich|oder|aber|wie|nach|noch|nur|so|zum|zur|über|können|möchte|bitte|danke|guten)/i.test(clean)) {
+                return 'de';
+            }
+            return 'en';
+        }
+
+        function getLangName(code) {
+            const map = { ar: 'العربية', en: 'الإنجليزية', de: 'الألمانية', auto: 'تلقائي' };
+            return map[code] || code;
+        }
+
+        function applyDirection(el, lang) {
+            if (lang === 'ar') {
+                el.setAttribute('dir', 'rtl');
+                el.classList.remove('latin-text');
+            } else {
+                el.setAttribute('dir', 'ltr');
+                el.classList.add('latin-text');
+            }
+        }
+
+        // --- UI Tab Updaters ---
+        function updateLangTabs() {
+            document.querySelectorAll('.src-lang-btn').forEach(btn => {
+                const active = btn.dataset.lang === state.sourceLang;
+                btn.className = active
+                    ? 'src-lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500/15 text-brand-600 dark:text-brand-400 border border-brand-500/30 transition'
+                    : 'src-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition';
+                if (btn.dataset.lang !== 'auto' && btn.dataset.lang !== 'ar') btn.classList.add('latin-text');
+            });
+
+            document.querySelectorAll('.tgt-lang-btn').forEach(btn => {
+                const active = btn.dataset.lang === state.targetLang;
+                btn.className = active
+                    ? 'tgt-lang-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-brand-500/15 text-brand-600 dark:text-brand-400 border border-brand-500/30 transition'
+                    : 'tgt-lang-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:bg-slate-200/60 dark:hover:bg-slate-800 transition';
+                if (btn.dataset.lang !== 'ar') btn.classList.add('latin-text');
+            });
+
+            const effectiveSrc = state.sourceLang === 'auto' ? state.detectedLang : state.sourceLang;
+            applyDirection(sourceTextEl, effectiveSrc);
+            applyDirection(targetOutputEl, state.targetLang);
+
+            if (effectiveSrc === 'de') {
+                germanCharsBarEl.classList.remove('hidden');
+                germanCharsBarEl.classList.add('flex');
+            } else {
+                germanCharsBarEl.classList.add('hidden');
+                germanCharsBarEl.classList.remove('flex');
+            }
+        }
+
+        // --- Core Translation Engine ---
+        async function performTranslation() {
+            const text = sourceTextEl.value.trim();
+            state.sourceText = text;
+
+            if (!text) {
+                targetOutputEl.innerHTML = '<span class="text-slate-400 dark:text-slate-600 text-base">ستظهر الترجمة الاحترافية هنا تلقائياً...</span>';
+                detectedBadgeEl.classList.add('hidden');
+                insightsPanelEl.classList.add('hidden');
+                state.translatedText = '';
+                return;
+            }
+
+            let src = state.sourceLang;
+            if (src === 'auto') {
+                src = detectLanguage(text);
+                state.detectedLang = src;
+                detectedBadgeEl.textContent = `تم اكتشاف: ${getLangName(src)}`;
+                detectedBadgeEl.classList.remove('hidden');
+                applyDirection(sourceTextEl, src);
+
+                if (src === state.targetLang) {
+                    state.targetLang = src === 'ar' ? 'en' : 'ar';
+                    updateLangTabs();
+                }
+            } else {
+                detectedBadgeEl.classList.add('hidden');
+            }
+
+            const tgt = state.targetLang;
+            if (src === tgt) {
+                state.translatedText = text;
+                targetOutputEl.textContent = text;
+                return;
+            }
+
+            loadingIndicatorEl.classList.remove('hidden');
+            loadingIndicatorEl.classList.add('flex');
+
+            try {
+                let primaryTranslation = '';
+                let alternatives = [];
+
+                // 1. Check Smart Phrasebook first for exact rich matches
+                if (smartPhrasebook[text] && smartPhrasebook[text][tgt]) {
+                    const entry = smartPhrasebook[text][tgt];
+                    primaryTranslation = entry[state.tone] || entry.standard;
+                    alternatives = Object.entries(entry)
+                        .filter(([k, v]) => v !== primaryTranslation)
+                        .map(([k, v]) => v);
+                } else {
+                    // 2. Fetch live translation via MyMemory API (supports AR, EN, DE reliably)
+                    const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${src}|${tgt}`;
+                    const res = await fetch(url);
+                    const data = await res.json();
+
+                    if (data && data.responseData && data.responseData.translatedText) {
+                        primaryTranslation = decodeHtmlEntities(data.responseData.translatedText);
+
+                        // Apply tone post-refinements for German/English/Arabic
+                        primaryTranslation = applyToneNuance(primaryTranslation, tgt, state.tone);
+
+                        if (Array.isArray(data.matches)) {
+                            alternatives = data.matches
+                                .map(m => decodeHtmlEntities(m.translation))
+                                .filter(t => t && t.toLowerCase() !== primaryTranslation.toLowerCase())
+                                .slice(0, 3);
+                        }
+                    } else {
+                        throw new Error('API fallback');
+                    }
+                }
+
+                state.translatedText = primaryTranslation;
+                targetOutputEl.textContent = primaryTranslation;
+                applyDirection(targetOutputEl, tgt);
+
+                renderLinguisticInsights(text, primaryTranslation, src, tgt, alternatives);
+                saveToHistory(text, primaryTranslation, src, tgt);
+
+            } catch (err) {
+                targetOutputEl.innerHTML = `<span class="text-rose-500 text-sm">تعذر الاتصال بخادم الترجمة حالياً. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.</span>`;
+            } finally {
+                loadingIndicatorEl.classList.add('hidden');
+                loadingIndicatorEl.classList.remove('flex');
+            }
+        }
+
+        function decodeHtmlEntities(str) {
+            const txt = document.createElement('textarea');
+            txt.innerHTML = str;
+            return txt.value;
+        }
+
+        function applyToneNuance(text, targetLang, tone) {
+            if (targetLang === 'de') {
+                if (tone === 'formal') {
+                    return text
+                        .replace(/wie geht es dir/gi, 'wie geht es Ihnen')
+                        .replace(/kannst du/gi, 'könnten Sie')
+                        .replace(/dein(e|en|em|er)?/gi, 'Ihr$1');
+                } else if (tone === 'casual') {
+                    return text
+                        .replace(/wie geht es Ihnen/gi, 'wie geht es dir')
+                        .replace(/könnten Sie/gi, 'kannst du')
+                        .replace(/Guten Tag/g, 'Hallo');
+                }
+            }
+            return text;
+        }
+
+        function renderLinguisticInsights(source, target, srcLang, tgtLang, alternatives) {
+            insightsPanelEl.classList.remove('hidden');
+
+            // 1. Alternatives
+            alternativesListEl.innerHTML = '';
+            const uniqueAlts = [...new Set(alternatives)];
+            if (uniqueAlts.length > 0) {
+                uniqueAlts.forEach(alt => {
+                    const chip = document.createElement('button');
+                    chip.className = 'text-xs px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-brand-500 hover:text-white transition text-right';
+                    chip.textContent = alt;
+                    chip.onclick = () => {
+                        state.translatedText = alt;
+                        targetOutputEl.textContent = alt;
+                        showToast('تم اعتماد الصياغة البديلة');
+                    };
+                    alternativesListEl.appendChild(chip);
+                });
+            } else {
+                alternativesListEl.innerHTML = `<span class="text-xs text-slate-400">الصياغة المعروضة هي الأدق لهذا السياق (${getToneLabel(state.tone)}).</span>`;
+            }
+
+            // 2. Grammar & German Articles Analysis
+            let grammarHtml = '';
+            if (smartPhrasebook[source]?.grammar) {
+                grammarHtml = `<p>${smartPhrasebook[source].grammar}</p>`;
+            } else {
+                const germanText = tgtLang === 'de' ? target : (srcLang === 'de' ? source : '');
+                if (germanText) {
+                    const foundNouns = [];
+                    const words = germanText.replace(/[.,!?؟]/g, '').split(/\s+/);
+                    words.forEach(w => {
+                        const lower = w.toLowerCase();
+                        if (germanGenderDict[lower]) {
+                            foundNouns.push(`<div class="p-2 rounded-lg bg-emerald-500/10 border border-emerald-500/20 latin-text text-emerald-700 dark:text-emerald-300 font-medium">${germanGenderDict[lower]}</div>`);
+                        }
+                    });
+                    if (foundNouns.length > 0) {
+                        grammarHtml = foundNouns.join('');
+                    } else {
+                        grammarHtml = `<p>• في الألمانية تُكتب جميع الأسماء بحرف كبير (Großschreibung) في أي موضع بالجملة.</p>
+                                       <p>• تأكد من مطابقة الضمائر للأسلوب المختار: <b>${getToneLabel(state.tone)}</b>.</p>`;
+                    }
+                } else {
+                    grammarHtml = `<p>• اتجاه النص: من <b>${getLangName(srcLang)}</b> إلى <b>${getLangName(tgtLang)}</b>.</p>
+                                   <p>• النبرة المطبقة: <b>${getToneLabel(state.tone)}</b> مع الحفاظ على دقة المصطلحات.</p>`;
+                }
+            }
+            grammarNotesEl.innerHTML = grammarHtml;
+
+            // 3. Context Example
+            if (smartPhrasebook[source]?.example) {
+                contextExampleEl.innerHTML = `<p class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/70 dark:border-slate-700">${smartPhrasebook[source].example}</p>`;
+            } else {
+                contextExampleEl.innerHTML = `
+                    <p class="text-slate-400">النص المترجم جاهز للاستخدام المباشر:</p>
+                    <p class="p-2 rounded-lg bg-slate-50 dark:bg-slate-800/60 font-medium select-all" dir="${tgtLang === 'ar' ? 'rtl' : 'ltr'}">« ${target} »</p>
+                `;
+            }
+        }
+
+        function getToneLabel(tone) {
+            const map = { standard: 'قياسي متوازن', formal: 'رسمي', casual: 'ودي يومي', business: 'أعمال واحترافي' };
+            return map[tone] || tone;
+        }
+
+        // --- History & Favorites ---
+        function saveToHistory(srcText, tgtText, srcLang, tgtLang) {
+            if (srcText.length < 2) return;
+            const existingIdx = state.history.findIndex(item => item.srcText === srcText && item.tgtLang === tgtLang);
+            const isFav = existingIdx !== -1 ? state.history[existingIdx].fav : false;
+            if (existingIdx !== -1) state.history.splice(existingIdx, 1);
+
+            state.history.unshift({
+                id: Date.now(),
+                srcText,
+                tgtText,
+                srcLang,
+                tgtLang,
+                fav: isFav,
+                time: new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })
+            });
+
+            if (state.history.length > 40) state.history.pop();
+            localStorage.setItem('kapo_trans_history', JSON.stringify(state.history));
+            renderHistory();
+        }
+
+        function renderHistory() {
+            const listEl = document.getElementById('historyList');
+            const badgeEl = document.getElementById('historyBadge');
+            badgeEl.textContent = state.history.length;
+
+            const items = state.filterFavOnly ? state.history.filter(i => i.fav) : state.history;
+
+            if (items.length === 0) {
+                listEl.innerHTML = `<div class="text-center py-12 text-slate-400 text-sm">لا توجد عناصر محفوظة هنا بعد.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = items.map(item => `
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/80 hover:border-brand-500 transition group">
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1.5">
+                        <span class="font-bold text-brand-500">${getLangName(item.srcLang)} ← ${getLangName(item.tgtLang)}</span>
+                        <div class="flex items-center gap-2">
+                            <span>${item.time}</span>
+                            <button onclick="toggleItemFav(${item.id})" class="${item.fav ? 'text-amber-400' : 'text-slate-400 hover:text-amber-400'}">★</button>
+                        </div>
+                    </div>
+                    <div onclick="restoreHistoryItem(${item.id})" class="cursor-pointer space-y-1">
+                        <p class="text-xs text-slate-600 dark:text-slate-300 line-clamp-2">${escapeHtml(item.srcText)}</p>
+                        <p class="text-sm font-bold text-slate-900 dark:text-white line-clamp-2">${escapeHtml(item.tgtText)}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+        }
+
+        window.toggleItemFav = function(id) {
+            const item = state.history.find(i => i.id === id);
+            if (item) {
+                item.fav = !item.fav;
+                localStorage.setItem('kapo_trans_history', JSON.stringify(state.history));
+                renderHistory();
+            }
+        };
+
+        window.restoreHistoryItem = function(id) {
+            const item = state.history.find(i => i.id === id);
+            if (item) {
+                state.sourceLang = item.srcLang;
+                state.targetLang = item.tgtLang;
+                sourceTextEl.value = item.srcText;
+                updateCounters();
+                updateLangTabs();
+                performTranslation();
+                closeDrawer();
+            }
+        };
+
+        // --- Speech Synthesis (TTS) ---
+        function speakText(text, lang) {
+            if (!text || !('speechSynthesis' in window)) {
+                showToast('النطق الصوتي غير مدعوم في هذا المتصفح');
+                return;
+            }
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            const langMap = { ar: 'ar-SA', en: 'en-US', de: 'de-DE' };
+            utterance.lang = langMap[lang] || 'en-US';
+            utterance.rate = 0.95;
+            window.speechSynthesis.speak(utterance);
+            showToast(`جاري الاستماع (${getLangName(lang)})...`);
+        }
+
+        // --- Voice Dictation (Speech Recognition) ---
+        const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+        let recognition = null;
+        let isRecording = false;
+
+        if (SpeechRecognition) {
+            recognition = new SpeechRecognition();
+            recognition.continuous = false;
+            recognition.interimResults = true;
+
+            recognition.onstart = () => {
+                isRecording = true;
+                document.getElementById('micBtn').classList.add('recording-pulse', 'text-rose-500');
+                showToast('تحدث الآن...');
+            };
+
+            recognition.onresult = (event) => {
+                let transcript = '';
+                for (let i = event.resultIndex; i < event.results.length; i++) {
+                    transcript += event.results[i][0].transcript;
+                }
+                sourceTextEl.value = transcript;
+                updateCounters();
+                clearTimeout(state.debounceTimer);
+                state.debounceTimer = setTimeout(performTranslation, 450);
+            };
+
+            recognition.onend = () => {
+                isRecording = false;
+                document.getElementById('micBtn').classList.remove('recording-pulse', 'text-rose-500');
+            };
+        }
+
+        // --- Event Listeners ---
+        sourceTextEl.addEventListener('input', () => {
+            updateCounters();
+            clearTimeout(state.debounceTimer);
+            state.debounceTimer = setTimeout(performTranslation, 500);
+        });
+
+        function updateCounters() {
+            const val = sourceTextEl.value;
+            const chars = val.length;
+            const words = val.trim() ? val.trim().split(/\s+/).length : 0;
+            charCountEl.textContent = `${chars} / 5000`;
+            wordCountEl.textContent = `${words} كلمة`;
+            if (chars > 0) clearBtnEl.classList.remove('hidden');
+            else clearBtnEl.classList.add('hidden');
+        }
+
+        document.querySelectorAll('.src-lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.sourceLang = btn.dataset.lang;
+                if (state.sourceLang !== 'auto' && state.sourceLang === state.targetLang) {
+                    state.targetLang = state.sourceLang === 'ar' ? 'de' : 'ar';
+                }
+                updateLangTabs();
+                performTranslation();
+            });
+        });
+
+        document.querySelectorAll('.tgt-lang-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                state.targetLang = btn.dataset.lang;
+                if (state.sourceLang !== 'auto' && state.sourceLang === state.targetLang) {
+                    state.sourceLang = state.targetLang === 'ar' ? 'en' : 'ar';
+                }
+                updateLangTabs();
+                performTranslation();
+            });
+        });
+
+        document.querySelectorAll('.tone-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tone-btn').forEach(b => {
+                    b.className = 'tone-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+                });
+                btn.className = 'tone-btn active px-3 py-1.5 rounded-xl text-xs font-bold bg-brand-600 text-white shadow-sm transition';
+                state.tone = btn.dataset.tone;
+                performTranslation();
+            });
+        });
+
+        document.getElementById('swapLangBtn').addEventListener('click', () => {
+            const currentSrc = state.sourceLang === 'auto' ? state.detectedLang : state.sourceLang;
+            const currentTgt = state.targetLang;
+            state.sourceLang = currentTgt;
+            state.targetLang = currentSrc;
+
+            if (state.translatedText) {
+                sourceTextEl.value = state.translatedText;
+                updateCounters();
+            }
+            updateLangTabs();
+            performTranslation();
+        });
+
+        document.getElementById('clearBtn').addEventListener('click', () => {
+            sourceTextEl.value = '';
+            updateCounters();
+            performTranslation();
+            sourceTextEl.focus();
+        });
+
+        document.getElementById('pasteBtn').addEventListener('click', async () => {
+            try {
+                const text = await navigator.clipboard.readText();
+                sourceTextEl.value = text;
+                updateCounters();
+                performTranslation();
+            } catch {
+                showToast('يرجى السماح بالوصول للحافظة أو استخدام Ctrl+V');
+            }
+        });
+
+        document.getElementById('copyTargetBtn').addEventListener('click', () => {
+            if (!state.translatedText) return;
+            navigator.clipboard.writeText(state.translatedText);
+            const btnText = document.getElementById('copyBtnText');
+            btnText.textContent = 'تم النسخ!';
+            showToast('تم نسخ الترجمة إلى الحافظة');
+            setTimeout(() => btnText.textContent = 'نسخ', 1800);
+        });
+
+        document.getElementById('speakSourceBtn').addEventListener('click', () => {
+            const lang = state.sourceLang === 'auto' ? state.detectedLang : state.sourceLang;
+            speakText(sourceTextEl.value, lang);
+        });
+
+        document.getElementById('speakTargetBtn').addEventListener('click', () => {
+            speakText(state.translatedText, state.targetLang);
+        });
+
+        document.getElementById('micBtn').addEventListener('click', () => {
+            if (!recognition) {
+                showToast('الإملاء الصوتي غير مدعوم في هذا المتصفح');
+                return;
+            }
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                const langMap = { ar: 'ar-EG', en: 'en-US', de: 'de-DE' };
+                const activeLang = state.sourceLang === 'auto' ? state.detectedLang : state.sourceLang;
+                recognition.lang = langMap[activeLang] || 'ar-EG';
+                recognition.start();
+            }
+        });
+
+        document.getElementById('useAsSourceBtn').addEventListener('click', () => {
+            if (!state.translatedText) return;
+            const prevTgt = state.targetLang;
+            const prevSrc = state.sourceLang === 'auto' ? state.detectedLang : state.sourceLang;
+            state.sourceLang = prevTgt;
+            state.targetLang = prevSrc;
+            sourceTextEl.value = state.translatedText;
+            updateCounters();
+            updateLangTabs();
+            performTranslation();
+        });
+
+        document.getElementById('favBtn').addEventListener('click', () => {
+            if (!state.sourceText || !state.translatedText) return;
+            const item = state.history.find(i => i.srcText === state.sourceText && i.tgtLang === state.targetLang);
+            if (item) {
+                item.fav = !item.fav;
+                localStorage.setItem('kapo_trans_history', JSON.stringify(state.history));
+                renderHistory();
+                showToast(item.fav ? 'تمت الإضافة للمفضلة ★' : 'تمت الإزالة من المفضلة');
+            }
+        });
+
+        // Drawer Controls
+        const drawer = document.getElementById('historyDrawer');
+        function openDrawer() { drawer.classList.remove('hidden'); renderHistory(); }
+        function closeDrawer() { drawer.classList.add('hidden'); }
+        document.getElementById('toggleHistoryBtn').addEventListener('click', openDrawer);
+        document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
+        document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
+
+        document.getElementById('filterAllBtn').addEventListener('click', (e) => {
+            state.filterFavOnly = false;
+            e.target.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 font-bold shadow-xs';
+            document.getElementById('filterFavBtn').className = 'px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 font-semibold';
+            renderHistory();
+        });
+
+        document.getElementById('filterFavBtn').addEventListener('click', (e) => {
+            state.filterFavOnly = true;
+            e.target.className = 'px-2.5 py-1 rounded-md bg-white dark:bg-slate-700 font-bold shadow-xs';
+            document.getElementById('filterAllBtn').className = 'px-2.5 py-1 rounded-md text-slate-500 dark:text-slate-400 font-semibold';
+            renderHistory();
+        });
+
+        document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+            state.history = [];
+            localStorage.removeItem('kapo_trans_history');
+            renderHistory();
+            showToast('تم مسح السجل');
+        });
+
+        // Theme Toggle
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+        });
+
+        // Helper Functions
+        window.insertChar = function(ch) {
+            const start = sourceTextEl.selectionStart;
+            const end = sourceTextEl.selectionEnd;
+            const text = sourceTextEl.value;
+            sourceTextEl.value = text.substring(0, start) + ch + text.substring(end);
+            sourceTextEl.focus();
+            sourceTextEl.selectionStart = sourceTextEl.selectionEnd = start + 1;
+            updateCounters();
+            performTranslation();
+        };
+
+        window.loadSample = function(lang) {
+            if (lang === 'ar') {
+                state.sourceLang = 'ar';
+                state.targetLang = 'de';
+                sourceTextEl.value = 'أريد حجز طاولة لشخصين';
+            } else if (lang === 'en') {
+                state.sourceLang = 'en';
+                state.targetLang = 'de';
+                sourceTextEl.value = 'Could you please send me the project details?';
+            } else if (lang === 'de') {
+                state.sourceLang = 'de';
+                state.targetLang = 'ar';
+                sourceTextEl.value = 'Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte.';
+            }
+            updateCounters();
+            updateLangTabs();
+            performTranslation();
+        };
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = msg;
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 2200);
+        }
+
+        // Init
+        updateLangTabs();
+        renderHistory();
+    </script>
+</body>
+</html>
